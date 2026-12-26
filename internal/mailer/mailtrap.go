@@ -16,7 +16,10 @@ type mailtrapClient struct {
 
 func NewMailTrapClient(apiKey, fromEmail string) (mailtrapClient, error) {
 	if apiKey == "" {
-		return mailtrapClient{}, errors.New("api key is required")
+		return mailtrapClient{}, errors.New("MAILTRAP_API_KEY is required; set it in .env and start the API with 'make run'")
+	}
+	if fromEmail == "" {
+		return mailtrapClient{}, errors.New("FROM_EMAIL is required; set the sender address in .env")
 	}
 
 	return mailtrapClient{

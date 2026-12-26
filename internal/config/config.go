@@ -75,7 +75,7 @@ func Load() Config {
 		APIURL:         env.GetString("EXTERNAL_URL", "localhost:8080"),
 		FrontendURL:    env.GetString("FRONTEND_URL", "http://localhost:5173"),
 		DB: DBConfig{
-			Addr:         env.GetString("DB_ADDR", "postgres://admin:adminpassword@localhost/socialnetwork?sslmode=disable"),
+			Addr:         env.GetString("DB_ADDR", "postgres://admin:adminpassword@localhost:5433/socialnetwork?sslmode=disable"),
 			MaxOpenConns: env.GetInt("DB_MAX_OPEN_CONNS", 30),
 			MaxIdleTime:  env.GetString("DB_MAX_IDLE_TIME", "15m"),
 		},

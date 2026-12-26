@@ -1,7 +1,11 @@
--include .envrc
+-include .env
 
-DB_ADDR ?= postgres://admin:adminpassword@localhost/socialnetwork?sslmode=disable
-export DB_ADDR
+DB_ADDR ?= postgres://admin:adminpassword@localhost:5433/socialnetwork?sslmode=disable
+export DB_ADDR ADDR EXTERNAL_URL FRONTEND_URL CORS_ALLOWED_ORIGIN TRUSTED_PROXIES
+export DB_MAX_OPEN_CONNS DB_MAX_IDLE_TIME ENV
+export REDIS_ENABLED REDIS_ADDR REDIS_PW REDIS_DB
+export AUTH_TOKEN_SECRET AUTH_BASIC_USER AUTH_BASIC_PASS
+export FROM_EMAIL SENDGRID_API_KEY MAILTRAP_API_KEY
 MIGRATIONS_PATH = ./cmd/migrate/migrations
 
 .PHONY: run test test-integration build migration migrate-up migrate-down seed sqlc sqlc-check gen-docs
