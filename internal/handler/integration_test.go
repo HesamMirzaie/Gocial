@@ -38,6 +38,20 @@ func TestIntegrationRegistrationToFeed(t *testing.T) {
 	defer pool.Close()
 	ctx := context.Background()
 	storage := store.NewStorage(pool)
+	var testUserIDs []int64
+	defer func() {
+		for _, userID := range testUserIDs {
+			if _, err := pool.Exec(ctx, "DELETE FROM comments WHERE user_id = $1", userID); err != nil {
+				t.Errorf("clean up test comments for user %d: %v", userID, err)
+			}
+			if _, err := pool.Exec(ctx, "DELETE FROM posts WHERE user_id = $1", userID); err != nil {
+				t.Errorf("clean up test posts for user %d: %v", userID, err)
+			}
+			if err := storage.Users.Delete(ctx, userID); err != nil {
+				t.Errorf("clean up test user %d: %v", userID, err)
+			}
+		}
+	}()
 	tokens := auth.NewJWTAuthenticator("test-signing-key", "gocial", "gocial")
 	cfg := config.Load()
 	cfg.Auth.Token.Issuer = "gocial"
@@ -69,6 +83,7 @@ func TestIntegrationRegistrationToFeed(t *testing.T) {
 		payload := fmt.Sprintf(`{"username":%q,"email":%q,"password":"password"}`, name, name+"@example.com")
 		var invited UserWithToken
 		request(http.MethodPost, "/authentication/user", "", payload, 201, &invited)
+		testUserIDs = append(testUserIDs, invited.ID)
 		request(http.MethodPost, "/authentication/user", "", payload, 400, nil)
 		request(http.MethodPut, "/users/activate/"+invited.Token, "", "", 204, nil)
 		request(http.MethodPut, "/users/activate/"+invited.Token, "", "", 404, nil)
@@ -149,6 +164,7 @@ func TestIntegrationRegistrationToFeed(t *testing.T) {
 		invite := uuid.NewString()
 		hash := sha256.Sum256([]byte(invite))
 		require.NoError(t, storage.Users.CreateAndInvite(ctx, user, hex.EncodeToString(hash[:]), time.Hour))
+		testUserIDs = append(testUserIDs, user.ID)
 		require.NoError(t, storage.Users.Activate(ctx, invite))
 		token, err := tokens.GenerateToken(jwt.MapClaims{"iss": "gocial", "aud": "gocial", "exp": time.Now().Add(time.Hour).Unix(), "sub": user.ID})
 		require.NoError(t, err)
