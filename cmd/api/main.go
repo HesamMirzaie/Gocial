@@ -17,7 +17,7 @@ import (
 	"go.uber.org/zap"
 )
 
-const version = "1.1.0"
+const version = ""
 
 //	@title			Gocial API
 //	@description	API for Gocial, a social network for gophers
